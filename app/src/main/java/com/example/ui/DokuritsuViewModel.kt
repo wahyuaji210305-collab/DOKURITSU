@@ -115,18 +115,6 @@ class DokuritsuViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun markMemorized(itemId: String) {
-        _progress.update { current ->
-            if (itemId in current.memorizedIds) return@update current
-            val (newStreak, newDate) = store.computeUpdatedStreak(current.streakDays, current.lastStudyDate)
-            current.copy(
-                memorizedIds = current.memorizedIds + itemId,
-                streakDays = newStreak,
-                lastStudyDate = newDate
-            ).also { store.save(it) }
-        }
-    }
-
     fun recordQuizAttempt(title: String, levelCode: String, score: Int, total: Int) {
         _progress.update { current ->
             val attempt = QuizAttempt(
@@ -173,20 +161,6 @@ class DokuritsuViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun unlockFullAccessDemo() {
-        _progress.update { current ->
-            current.copy(hasFullAccess = true).also { store.save(it) }
-        }
-        showMessage("Terima kasih banyak! Semua unit, Dokkai, Matome, dan Cheatsheet terbuka seumur hidup.")
-    }
-
-    fun resetFullAccessDemo() {
-        _progress.update { current ->
-            current.copy(hasFullAccess = false).also { store.save(it) }
-        }
-        showMessage("Mode kembali ke akses gratis.")
-    }
-
     fun exportProgressJson(): String = store.exportJson(_progress.value)
 
     fun importProgressJson(rawJson: String): Boolean {
@@ -224,7 +198,7 @@ class DokuritsuViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    // Pomodoro Focus Timer controls
+    // DOKURITSU Focus Timer controls
     fun setTimerMode(mode: TimerMode) {
         pauseTimer()
         _timerState.update {
@@ -262,7 +236,6 @@ class DokuritsuViewModel(application: Application) : AndroidViewModel(applicatio
                 if (current.remainingSeconds > 1) {
                     _timerState.update { it.copy(remainingSeconds = it.remainingSeconds - 1) }
                 } else {
-                    // Session completed!
                     lofiEngine.stop()
                     val finishedMode = current.mode
                     if (finishedMode == TimerMode.FOCUS) {

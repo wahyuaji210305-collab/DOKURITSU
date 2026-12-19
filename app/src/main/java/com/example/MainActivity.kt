@@ -10,9 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -33,7 +33,6 @@ import com.example.ui.screens.CheatsheetScreen
 import com.example.ui.screens.DokkaiListScreen
 import com.example.ui.screens.DokkaiReaderScreen
 import com.example.ui.screens.FlashcardScreen
-import com.example.ui.screens.FullAccessScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.KanaScreen
 import com.example.ui.screens.KanjiStrokeScreen
@@ -132,7 +131,6 @@ private fun DokuritsuApp(
                     when (route) {
                         is StudyRoute.LevelDetail -> LevelDetailScreen(
                             level = route.level,
-                            progress = progress,
                             memorizedCount = vm.memorizedCountForLevel(route.level),
                             onBack = { vm.navigateBack() },
                             onNavigate = vm::navigateTo
@@ -195,15 +193,7 @@ private fun DokuritsuApp(
                         )
                         is StudyRoute.Cheatsheet -> CheatsheetScreen(
                             initialTab = route.initialTab,
-                            progress = progress,
-                            onBack = { vm.navigateBack() },
-                            onOpenFullAccess = { vm.navigateTo(StudyRoute.FullAccessSheet) }
-                        )
-                        is StudyRoute.FullAccessSheet -> FullAccessScreen(
-                            hasFullAccess = progress.hasFullAccess,
-                            onBack = { vm.navigateBack() },
-                            onUnlockDemo = vm::unlockFullAccessDemo,
-                            onResetDemo = vm::resetFullAccessDemo
+                            onBack = { vm.navigateBack() }
                         )
                     }
                 }
@@ -229,7 +219,6 @@ private fun DokuritsuApp(
                         AppTab.DOKKAI -> DokkaiListScreen(
                             progress = progress,
                             onOpenPassage = { vm.navigateTo(StudyRoute.DokkaiReader(it)) },
-                            onOpenFullAccess = { vm.navigateTo(StudyRoute.FullAccessSheet) },
                             onSpeak = { vm.speak(it) },
                             onRemoveDict = vm::removeFromDictionary
                         )

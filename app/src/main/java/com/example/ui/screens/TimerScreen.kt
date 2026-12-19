@@ -91,7 +91,7 @@ fun TimerScreen(
             Column {
                 SectionKicker("POMODORO & SUASANA LOFI")
                 Spacer(Modifier.height(4.dp))
-                Text("Dokuritsu Focus Timer", style = MaterialTheme.typography.displaySmall)
+                Text("DOKURITSU Focus Timer", style = MaterialTheme.typography.displaySmall)
                 Text(
                     "Belajar terfokus 25 menit dengan musik latar lofi offline yang menenangkan.",
                     style = MaterialTheme.typography.bodySmall,

@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Exact DOKURITSU! 独立 editorial palette
+// Exact DOKURITSU 独立 editorial palette
 val CreamIvory = Color(0xFFFAF6EE)
 val CreamSurface = Color(0xFFFFFDF9)
 val CreamSurfaceVariant = Color(0xFFF1EADA)

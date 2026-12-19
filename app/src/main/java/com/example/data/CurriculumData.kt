@@ -2,7 +2,7 @@ package com.example.data
 
 object CurriculumData {
 
-    // 20+ real JLPT N5 Kosakata (Unit 1) + extra items
+    // 22 real JLPT N5 Kosakata
     val n5Vocab: List<VocabItem> = listOf(
         VocabItem("n5_v01", JlptLevel.N5, 1, "食べる", "たべる", "taberu", "Makan", "毎日、朝ごはんを食べます。", "まいにち、あさごはんをたべます。", "Setiap hari saya makan sarapan.", "Kata Kerja"),
         VocabItem("n5_v02", JlptLevel.N5, 1, "飲む", "のむ", "nomu", "Minum", "熱いお茶を飲みましょう。", "あついおちゃをのみましょう。", "Mari minum teh hangat.", "Kata Kerja"),
@@ -28,7 +28,7 @@ object CurriculumData {
         VocabItem("n5_v22", JlptLevel.N5, 2, "夜", "よる", "yoru", "Malam", "夜は静かで勉強しやすいです。", "よるはしずかでべんきょうしやすいです。", "Malam hari tenang sehingga mudah belajar.", "Kata Benda")
     )
 
-    // 20+ real JLPT N4 Kosakata (Unit 1 — Syarat Tokutei)
+    // 20 real JLPT N4 Kosakata
     val n4Vocab: List<VocabItem> = listOf(
         VocabItem("n4_v01", JlptLevel.N4, 1, "準備", "じゅんび", "junbi", "Persiapan", "会議の準備は終わりましたか。", "かいぎのじゅんびはおわりましたか。", "Apakah persiapan rapat sudah selesai?", "Kata Benda / Kerja"),
         VocabItem("n4_v02", JlptLevel.N4, 1, "予定", "よてい", "yotei", "Rencana / Jadwal", "来月の予定を確認します。", "らいげつのよていをかくにんします。", "Saya memeriksa jadwal bulan depan.", "Kata Benda"),
@@ -52,20 +52,16 @@ object CurriculumData {
         VocabItem("n4_v20", JlptLevel.N4, 1, "特別", "とくべつ", "tokubetsu", "Istimewa / Khusus", "今日は特別な日です。", "きょうはとくべつなひです。", "Hari ini adalah hari yang istimewa.", "Kata Sifat-na")
     )
 
-    // Real sample Unit 1 items for N3, N2, N1 so Unit 1 is ALWAYS playable & free across all levels
     val upperVocab: List<VocabItem> = listOf(
-        // N3 Unit 1
         VocabItem("n3_v01", JlptLevel.N3, 1, "解決", "かいけつ", "kaiketsu", "Penyelesaian / Solusi", "問題を早く解決したいです。", "もんだいをはやくかいけつしたいです。", "Saya ingin segera menyelesaikan masalah.", "Kata Benda / Kerja"),
         VocabItem("n3_v02", JlptLevel.N3, 1, "影響", "えいきょう", "eikyou", "Pengaruh / Dampak", "天気は仕事に影響します。", "てんきはしごとにえいきょうします。", "Cuaca memengaruhi pekerjaan.", "Kata Benda / Kerja"),
         VocabItem("n3_v03", JlptLevel.N3, 1, "目標", "もくひょう", "mokuhyou", "Target / Tujuan", "今年の目標はJLPT合格です。", "ことしのもくひょうはJLPTごうかくです。", "Target tahun ini adalah lulus JLPT.", "Kata Benda"),
         VocabItem("n3_v04", JlptLevel.N3, 1, "努力", "どりょく", "doryoku", "Usaha / Kerja keras", "毎日の努力が結果につながります。", "まいにちのどりょくがけっかにつながります。", "Usaha setiap hari menghasilkan buah.", "Kata Benda / Kerja"),
         VocabItem("n3_v05", JlptLevel.N3, 1, "独立", "どくりつ", "dokuritsu", "Mandiri / Independen", "自分で考えて独立して学びます。", "じぶんでかんがえてどくりつしてまなびます。", "Berpikir sendiri dan belajar secara mandiri.", "Kata Benda / Kerja"),
-        // N2 Unit 1
         VocabItem("n2_v01", JlptLevel.N2, 1, "改善", "かいぜん", "kaizen", "Perbaikan berkelanjutan", "業務の効率を改善します。", "ぎょうむのこうりつをかいぜんします。", "Meningkatkan efisiensi kerja secara bertahap.", "Kata Benda / Kerja"),
         VocabItem("n2_v02", JlptLevel.N2, 1, "検討", "けんとう", "kentou", "Pertimbangan / Kajian", "新しい提案を検討しております。", "あたらしいていあんをけんとうしております。", "Kami sedang mempertimbangkan proposal baru.", "Kata Benda / Kerja"),
         VocabItem("n2_v03", JlptLevel.N2, 1, "把握", "はあく", "haaku", "Memahami secara utuh", "現場の状況を正確に把握する。", "げんばのじょうきょうをせいかくにはあくする。", "Memahami situasi lapangan secara akurat.", "Kata Benda / Kerja"),
         VocabItem("n2_v04", JlptLevel.N2, 1, "交渉", "こうしょう", "koushou", "Negosiasi", "取引先と価格を交渉します。", "とりひきさきとかかくをこうしょうします。", "Bernegosiasi harga dengan mitra bisnis.", "Kata Benda / Kerja"),
-        // N1 Unit 1
         VocabItem("n1_v01", JlptLevel.N1, 1, "貫く", "つらぬく", "tsuranuku", "Memegang teguh / Menembus", "自分の信念を最後まで貫く。", "じぶんのしんねんをさいごまでつらぬく。", "Memegang teguh keyakinan hingga akhir.", "Kata Kerja"),
         VocabItem("n1_v02", JlptLevel.N1, 1, "網羅", "もうら", "moura", "Mencakup keseluruhan", "全範囲を網羅した教材です。", "ぜんはんいをもうらしたきょうざいです。", "Materi yang mencakup seluruh cakupan ujian.", "Kata Benda / Kerja"),
         VocabItem("n1_v03", JlptLevel.N1, 1, "顕著", "けんちょ", "kencho", "Menyolok / Sangat jelas", "練習の効果が顕著に表れた。", "れんしゅうのこうかがけんちょにあらわれた。", "Efek latihan tampak sangat jelas.", "Kata Sifat-na")
@@ -73,7 +69,6 @@ object CurriculumData {
 
     val allVocab: List<VocabItem> = n5Vocab + n4Vocab + upperVocab
 
-    // 10+ real Grammar items across N5–N3
     val allGrammar: List<GrammarItem> = listOf(
         GrammarItem("gr_01", JlptLevel.N5, 1, "〜は 〜です", "wa ... desu", "Adalah (kalimat sopan)", "Kata Benda A + は + Kata Benda B + です", "Partikel は dibaca 'wa' untuk menandai topik pembicaraan.", "私はインドネシア人です。", "わたしは いんどねしあじん です。", "Saya adalah orang Indonesia."),
         GrammarItem("gr_02", JlptLevel.N5, 1, "〜を 〜ます", "wo ... masu", "Melakukan kata kerja pada objek", "Objek + を + Kata Kerja (masu)", "Partikel を (wo/o) menandai objek langsung dari kata kerja transitif.", "毎朝、コーヒーを飲みます。", "まいあさ、こーひーを のみます。", "Setiap pagi saya minum kopi."),
@@ -95,23 +90,21 @@ object CurriculumData {
     fun grammarFor(level: JlptLevel, unit: Int? = null): List<GrammarItem> =
         allGrammar.filter { it.level == level && (unit == null || it.unit == unit) }
 
-    fun buildUnitsForLevel(level: JlptLevel, hasFullAccess: Boolean): List<StudyUnitInfo> {
+    // ALL units are 100% open & free from the start — zero locks anywhere!
+    fun buildUnitsForLevel(level: JlptLevel): List<StudyUnitInfo> {
         if (level == JlptLevel.KANA) {
             return listOf(
-                StudyUnitInfo("kana_h_1", level, UnitCategory.VOCAB, 1, "Hiragana Gojuon", 46, true, true),
-                StudyUnitInfo("kana_h_2", level, UnitCategory.VOCAB, 2, "Hiragana Dakuten", 25, true, true),
-                StudyUnitInfo("kana_h_3", level, UnitCategory.VOCAB, 3, "Hiragana Yoon", 33, true, true),
-                StudyUnitInfo("kana_k_1", level, UnitCategory.VOCAB, 4, "Katakana Gojuon", 46, true, true),
-                StudyUnitInfo("kana_k_2", level, UnitCategory.VOCAB, 5, "Katakana Dakuten", 25, true, true),
-                StudyUnitInfo("kana_k_3", level, UnitCategory.VOCAB, 6, "Katakana Yoon", 33, true, true)
+                StudyUnitInfo("kana_h_1", level, UnitCategory.VOCAB, 1, "Hiragana Gojuon", 46, true),
+                StudyUnitInfo("kana_h_2", level, UnitCategory.VOCAB, 2, "Hiragana Dakuten", 25, true),
+                StudyUnitInfo("kana_h_3", level, UnitCategory.VOCAB, 3, "Hiragana Yoon", 33, true),
+                StudyUnitInfo("kana_k_1", level, UnitCategory.VOCAB, 4, "Katakana Gojuon", 46, true),
+                StudyUnitInfo("kana_k_2", level, UnitCategory.VOCAB, 5, "Katakana Dakuten", 25, true),
+                StudyUnitInfo("kana_k_3", level, UnitCategory.VOCAB, 6, "Katakana Yoon", 33, true)
             )
         }
         val list = mutableListOf<StudyUnitInfo>()
-        // Kosakata units (show first 6 units concisely + indicator of full curriculum count)
         val vocabShown = minOf(level.vocabUnits, 6)
         for (u in 1..vocabShown) {
-            val unlocked = u == 1 || level.isFreeAll || hasFullAccess
-            val hasData = vocabFor(level, u).isNotEmpty()
             list += StudyUnitInfo(
                 id = "${level.id}_vocab_$u",
                 level = level,
@@ -119,15 +112,11 @@ object CurriculumData {
                 unitNumber = u,
                 title = "Kosakata Unit $u",
                 itemCount = 20,
-                isUnlocked = unlocked,
-                hasFullContent = hasData
+                hasFullContent = vocabFor(level, u).isNotEmpty()
             )
         }
-        // Kanji units
         val kanjiShown = minOf(level.kanjiUnits, 4)
         for (u in 1..kanjiShown) {
-            val unlocked = u == 1 || level.isFreeAll || hasFullAccess
-            val hasData = level == JlptLevel.N5 && u == 1
             list += StudyUnitInfo(
                 id = "${level.id}_kanji_$u",
                 level = level,
@@ -135,15 +124,11 @@ object CurriculumData {
                 unitNumber = u,
                 title = "Kanji Unit $u",
                 itemCount = 20,
-                isUnlocked = unlocked,
-                hasFullContent = hasData
+                hasFullContent = true
             )
         }
-        // Grammar units (15 items per unit)
         val grammarShown = minOf(level.grammarUnits, 4)
         for (u in 1..grammarShown) {
-            val unlocked = u == 1 || level.isFreeAll || hasFullAccess
-            val hasData = grammarFor(level, u).isNotEmpty()
             list += StudyUnitInfo(
                 id = "${level.id}_grammar_$u",
                 level = level,
@@ -151,8 +136,7 @@ object CurriculumData {
                 unitNumber = u,
                 title = "Tata Bahasa Unit $u",
                 itemCount = 15,
-                isUnlocked = unlocked,
-                hasFullContent = hasData
+                hasFullContent = grammarFor(level, u).isNotEmpty()
             )
         }
         return list

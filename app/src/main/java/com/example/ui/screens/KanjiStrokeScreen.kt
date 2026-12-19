@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,10 +26,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -64,9 +64,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.KanjiData
 import com.example.data.KanjiStroke
+import com.example.data.MinnaVolume
 import com.example.data.ProgressSnapshot
 import com.example.data.StrokePt
 import com.example.ui.components.EditorialCard
+import com.example.ui.components.PillTag
 import com.example.ui.components.PrimaryPillButton
 import com.example.ui.components.SecondaryOutlinePillButton
 import com.example.ui.components.SectionKicker
@@ -97,18 +99,25 @@ fun KanjiStrokeScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    val kanjiList = KanjiData.kanjiList
+    var volumeFilter by remember { mutableStateOf<MinnaVolume?>(null) }
+    val allKanji = KanjiData.kanjiList
+    val filteredKanji = remember(volumeFilter) {
+        if (volumeFilter == null) allKanji else allKanji.filter { it.minnaVolume == volumeFilter }
+    }
+
     var selectedKanji by remember {
-        mutableStateOf(kanjiList.firstOrNull { it.id == initialKanjiId } ?: kanjiList.first())
+        mutableStateOf(allKanji.firstOrNull { it.id == initialKanjiId } ?: allKanji.first())
     }
     var isQuizMode by remember { mutableStateOf(false) }
     var showGuide by remember { mutableStateOf(true) }
+    var showNumbers by remember { mutableStateOf(true) }
 
     // Animation state
     var animToken by remember { mutableIntStateOf(0) }
     var animStrokeIndex by remember { mutableIntStateOf(selectedKanji.strokes.size) }
     var animStrokeProgress by remember { mutableFloatStateOf(1f) }
     var isAnimating by remember { mutableStateOf(false) }
+    var manualStepMode by remember { mutableStateOf(false) }
 
     // Quiz drawing state
     var quizStrokeIdx by remember { mutableIntStateOf(0) }
@@ -126,6 +135,7 @@ fun KanjiStrokeScreen(
     }
 
     LaunchedEffect(selectedKanji.id, isQuizMode) {
+        manualStepMode = false
         if (isQuizMode) {
             isAnimating = false
             resetQuiz()
@@ -135,7 +145,7 @@ fun KanjiStrokeScreen(
     }
 
     LaunchedEffect(animToken, selectedKanji.id, isQuizMode) {
-        if (isQuizMode) return@LaunchedEffect
+        if (isQuizMode || manualStepMode) return@LaunchedEffect
         isAnimating = true
         for (i in selectedKanji.strokes.indices) {
             animStrokeIndex = i
@@ -152,6 +162,7 @@ fun KanjiStrokeScreen(
     }
 
     val isMemorized = selectedKanji.id in progress.memorizedIds
+    val currentIdxInFiltered = filteredKanji.indexOfFirst { it.id == selectedKanji.id }.coerceAtLeast(0)
 
     Column(
         modifier = Modifier
@@ -159,8 +170,8 @@ fun KanjiStrokeScreen(
             .background(CreamIvory)
     ) {
         SubScreenTopBar(
-            title = "Studio Coretan Kanji",
-            subtitle = "Animasi urutan & kuis menulis 15 kanji N5",
+            title = "Animasi Coretan Kanji",
+            subtitle = "50 kanji Minna no Nihongo I & II · Urutan baku",
             onBack = onBack,
             trailing = {
                 IconButton(onClick = { onToggleMemorized(selectedKanji.id) }) {
@@ -179,18 +190,59 @@ fun KanjiStrokeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 28.dp)
         ) {
-            // Horizontal selector for all 15 Kanji
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            // Minna no Nihongo Volume Filter Chips
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(kanjiList, key = { it.id }) { kj ->
+                val options = listOf(
+                    null to "Semua (${allKanji.size})",
+                    MinnaVolume.MINNA_1 to "Minna I (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_1 }})",
+                    MinnaVolume.MINNA_2 to "Minna II (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_2 }})"
+                )
+                options.forEach { (vol, label) ->
+                    val active = volumeFilter == vol
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .background(if (active) InkBlack else CreamSurface)
+                            .border(BorderStroke(1.dp, if (active) InkBlack else HairlineWarm), CircleShape)
+                            .clickable {
+                                volumeFilter = vol
+                                val firstMatch = if (vol == null) allKanji.first()
+                                else allKanji.first { it.minnaVolume == vol }
+                                if (selectedKanji.minnaVolume != vol && vol != null) {
+                                    selectedKanji = firstMatch
+                                }
+                            }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (active) CreamSurface else InkBlack,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            // Horizontal selector for kanji in active volume
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filteredKanji, key = { it.id }) { kj ->
                     val selected = kj.id == selectedKanji.id
                     val done = kj.id in progress.memorizedIds
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
                             .background(
                                 when {
                                     selected -> InkBlack
@@ -200,7 +252,7 @@ fun KanjiStrokeScreen(
                             )
                             .border(
                                 BorderStroke(1.dp, if (selected) InkBlack else HairlineWarm),
-                                RoundedCornerShape(14.dp)
+                                RoundedCornerShape(12.dp)
                             )
                             .clickable { selectedKanji = kj }
                             .testTag("kanji_pick_${kj.id}"),
@@ -210,7 +262,7 @@ fun KanjiStrokeScreen(
                             text = kj.char,
                             fontFamily = JapaneseSerifFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
+                            fontSize = 21.sp,
                             color = when {
                                 selected -> CreamSurface
                                 done -> MatchaGreen
@@ -220,6 +272,8 @@ fun KanjiStrokeScreen(
                     }
                 }
             }
+
+            Spacer(Modifier.height(10.dp))
 
             // Mode switcher pills
             Row(
@@ -264,7 +318,7 @@ fun KanjiStrokeScreen(
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             // Genkouyoushi Drawing / Animation Canvas Card
             EditorialCard(
@@ -308,7 +362,7 @@ fun KanjiStrokeScreen(
                                         quizStrokeIdx++
                                         quizFeedbackOk = true
                                         quizFeedback = if (quizStrokeIdx >= selectedKanji.strokes.size) {
-                                            "Sempurna! Semua ${selectedKanji.strokes.size} coretan benar."
+                                            "Sempurna! Semua ${selectedKanji.strokes.size} coretan ${selectedKanji.char} sesuai Minna no Nihongo."
                                         } else {
                                             "Benar! Lanjut coretan ke-${quizStrokeIdx + 1} dari ${selectedKanji.strokes.size}."
                                         }
@@ -323,7 +377,6 @@ fun KanjiStrokeScreen(
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 12f), 0f)
-                        // Subtle genkouyoushi crosshairs
                         drawLine(
                             color = HairlineWarm,
                             start = Offset(size.width / 2f, 16f),
@@ -345,47 +398,54 @@ fun KanjiStrokeScreen(
                                 drawNormalizedStroke(
                                     pts = st.points,
                                     color = CreamSurfaceVariant,
-                                    strokeWidth = size.minDimension * 0.085f
+                                    strokeWidth = size.minDimension * 0.082f
                                 )
                             }
                         }
 
                         if (!isQuizMode) {
-                            // Animated playback strokes
                             selectedKanji.strokes.forEachIndexed { idx, st ->
                                 when {
                                     idx < animStrokeIndex -> drawNormalizedStroke(
                                         pts = st.points,
                                         color = InkBlack,
-                                        strokeWidth = size.minDimension * 0.075f
+                                        strokeWidth = size.minDimension * 0.072f
                                     )
                                     idx == animStrokeIndex -> drawNormalizedStroke(
                                         pts = st.points,
                                         color = VermilionRed,
-                                        strokeWidth = size.minDimension * 0.078f,
+                                        strokeWidth = size.minDimension * 0.076f,
                                         fraction = animStrokeProgress
                                     )
                                 }
                             }
+                            if (showNumbers) {
+                                selectedKanji.strokes.forEachIndexed { idx, st ->
+                                    val isCurrent = idx == animStrokeIndex
+                                    val startPt = st.points.first()
+                                    drawStrokeNumber(
+                                        number = idx + 1,
+                                        pt = startPt,
+                                        highlight = isCurrent
+                                    )
+                                }
+                            }
                         } else {
-                            // Completed quiz strokes
                             for (i in 0 until quizStrokeIdx.coerceAtMost(selectedKanji.strokes.size)) {
                                 drawNormalizedStroke(
                                     pts = selectedKanji.strokes[i].points,
                                     color = InkBlack,
-                                    strokeWidth = size.minDimension * 0.075f
+                                    strokeWidth = size.minDimension * 0.072f
                                 )
                             }
-                            // Subtle hint dot on the start point of the expected next stroke
                             if (quizStrokeIdx < selectedKanji.strokes.size && showGuide) {
                                 val nextStart = selectedKanji.strokes[quizStrokeIdx].points.first()
-                                drawCircle(
-                                    color = VermilionRed.copy(alpha = 0.85f),
-                                    radius = size.minDimension * 0.032f,
-                                    center = Offset(nextStart.x * size.width, nextStart.y * size.height)
+                                drawStrokeNumber(
+                                    number = quizStrokeIdx + 1,
+                                    pt = nextStart,
+                                    highlight = true
                                 )
                             }
-                            // Last wrong stroke fade trace
                             if (lastWrongPath.size > 1) {
                                 drawNormalizedStroke(
                                     pts = lastWrongPath,
@@ -393,7 +453,6 @@ fun KanjiStrokeScreen(
                                     strokeWidth = size.minDimension * 0.055f
                                 )
                             }
-                            // Active user stroke
                             if (currentUserPath.size > 1) {
                                 drawNormalizedStroke(
                                     pts = currentUserPath,
@@ -404,7 +463,23 @@ fun KanjiStrokeScreen(
                         }
                     }
 
-                    // Stroke count badge top-right
+                    // Top-left textbook reference badge
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(12.dp)
+                            .clip(CircleShape)
+                            .background(CreamIvory)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "${selectedKanji.minnaVolume.label} · Bab ${selectedKanji.minnaChapter}",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = VermilionRed
+                        )
+                    }
+
+                    // Top-right stroke counter
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -413,8 +488,9 @@ fun KanjiStrokeScreen(
                             .background(CreamIvory)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
+                        val shown = if (isQuizMode) quizStrokeIdx else animStrokeIndex.coerceAtMost(selectedKanji.strokes.size)
                         Text(
-                            text = if (isQuizMode) "$quizStrokeIdx/${selectedKanji.strokes.size}" else "${selectedKanji.strokeCount} coretan",
+                            text = "$shown/${selectedKanji.strokes.size} coretan",
                             style = MaterialTheme.typography.labelMedium,
                             color = BodyCharcoal
                         )
@@ -424,7 +500,54 @@ fun KanjiStrokeScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            // Controls below canvas
+            // Stroke Stepper Controls (animation mode)
+            if (!isQuizMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = {
+                            manualStepMode = true
+                            isAnimating = false
+                            animStrokeIndex = (animStrokeIndex - 1).coerceAtLeast(0)
+                            animStrokeProgress = 1f
+                        }
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Coretan sebelumnya",
+                            tint = InkBlack
+                        )
+                    }
+                    Text(
+                        text = if (animStrokeIndex >= selectedKanji.strokes.size)
+                            "Selesai (${selectedKanji.strokes.size} coretan)"
+                        else "Coretan ke-${animStrokeIndex + 1} dari ${selectedKanji.strokes.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = InkBlack
+                    )
+                    IconButton(
+                        onClick = {
+                            manualStepMode = true
+                            isAnimating = false
+                            animStrokeIndex = (animStrokeIndex + 1).coerceAtMost(selectedKanji.strokes.size)
+                            animStrokeProgress = 1f
+                        }
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Coretan berikutnya",
+                            tint = InkBlack
+                        )
+                    }
+                }
+            }
+
+            // Action Controls
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -434,10 +557,28 @@ fun KanjiStrokeScreen(
             ) {
                 if (!isQuizMode) {
                     PrimaryPillButton(
-                        text = if (isAnimating) "Memutar..." else "Putar Ulang",
-                        onClick = { animToken++ },
+                        text = if (isAnimating) "Memutar..." else "Putar Animasi",
+                        onClick = {
+                            manualStepMode = false
+                            animToken++
+                        },
                         modifier = Modifier.weight(1f)
                     )
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (showNumbers) VermilionSoft else CreamSurface)
+                            .border(BorderStroke(1.dp, if (showNumbers) VermilionRed else HairlineWarm), CircleShape)
+                            .clickable { showNumbers = !showNumbers }
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (showNumbers) "No. ON" else "No. OFF",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (showNumbers) VermilionRed else InkBlack
+                        )
+                    }
                 } else {
                     SecondaryOutlinePillButton(
                         text = "Ulangi Kuis",
@@ -451,19 +592,19 @@ fun KanjiStrokeScreen(
                         .background(if (showGuide) VermilionSoft else CreamSurface)
                         .border(BorderStroke(1.dp, if (showGuide) VermilionRed else HairlineWarm), CircleShape)
                         .clickable { showGuide = !showGuide }
-                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                        .padding(horizontal = 14.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = if (isQuizMode) Icons.Filled.Visibility else Icons.Filled.PlayArrow,
+                        imageVector = Icons.Filled.Visibility,
                         contentDescription = "Panduan bayangan",
                         tint = if (showGuide) VermilionRed else BodyCharcoal,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = if (showGuide) "Panduan" else "Polos",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = if (showGuide) VermilionRed else InkBlack
                     )
                 }
@@ -487,9 +628,9 @@ fun KanjiStrokeScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Kanji Detail Info Card
+            // Kanji Detail Card + Prev/Next Kanji Buttons
             EditorialCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -501,13 +642,14 @@ fun KanjiStrokeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            SectionKicker("KANJI N5 · ${selectedKanji.strokeCount} CORETAN")
+                        Column(modifier = Modifier.weight(1f)) {
+                            SectionKicker("MINNA NO NIHONGO · ${selectedKanji.strokeCount} CORETAN")
                             Text(
                                 text = "${selectedKanji.char} — ${selectedKanji.meaning}",
                                 style = MaterialTheme.typography.headlineMedium
                             )
                         }
+                        PillTag(text = "Bab ${selectedKanji.minnaChapter}")
                         IconButton(onClick = { onSpeak(selectedKanji.exampleWord) }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.VolumeUp,
@@ -548,7 +690,7 @@ fun KanjiStrokeScreen(
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "Ingatan: ${selectedKanji.mnemonic}",
+                        text = "Urutan buku: ${selectedKanji.mnemonic}",
                         style = MaterialTheme.typography.bodySmall,
                         color = BodyCharcoal
                     )
@@ -569,16 +711,54 @@ fun KanjiStrokeScreen(
                             color = InkBlack,
                             modifier = Modifier.weight(1f)
                         )
-                        Icon(
-                            Icons.Filled.Refresh,
-                            contentDescription = null,
-                            tint = Color.Transparent,
-                            modifier = Modifier.size(1.dp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SecondaryOutlinePillButton(
+                            text = "Kanji Sebelumnya",
+                            onClick = {
+                                val prev = if (currentIdxInFiltered > 0) currentIdxInFiltered - 1 else filteredKanji.lastIndex
+                                selectedKanji = filteredKanji[prev]
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        PrimaryPillButton(
+                            text = "Kanji Berikutnya",
+                            onClick = {
+                                val next = (currentIdxInFiltered + 1) % filteredKanji.size
+                                selectedKanji = filteredKanji[next]
+                            },
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             }
         }
+    }
+}
+
+private fun DrawScope.drawStrokeNumber(number: Int, pt: StrokePt, highlight: Boolean) {
+    val cx = pt.x * size.width
+    val cy = pt.y * size.height
+    val r = size.minDimension * 0.036f
+    drawCircle(
+        color = if (highlight) VermilionRed else InkBlack.copy(alpha = 0.78f),
+        radius = r,
+        center = Offset(cx, cy)
+    )
+    drawContext.canvas.nativeCanvas.apply {
+        val paint = android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = r * 1.18f
+            isFakeBoldText = true
+            isAntiAlias = true
+        }
+        val yOffset = (paint.descent() + paint.ascent()) / 2f
+        drawText(number.toString(), cx, cy - yOffset, paint)
     }
 }
 
@@ -642,17 +822,15 @@ private fun evaluateStroke(user: List<StrokePt>, expected: KanjiStroke): StrokeE
     val endDist = hypot(uEnd.x - eEnd.x, uEnd.y - eEnd.y)
 
     if (startDist > 0.28f) {
-        return StrokeEval(false, "Titik mulai meleset. Ikuti titik merah untuk awal coretan.")
+        return StrokeEval(false, "Titik mulai meleset. Ikuti lingkaran angka merah sesuai urutan Minna no Nihongo.")
     }
     if (endDist > 0.34f) {
-        // Check if drawn backwards
         val revStart = hypot(uStart.x - eEnd.x, uStart.y - eEnd.y)
         if (revStart < 0.24f) {
-            return StrokeEval(false, "Arah coretan terbalik! Perhatikan urutan tarik garis.")
+            return StrokeEval(false, "Arah coretan terbalik! Perhatikan urutan tarik garis buku Minna no Nihongo.")
         }
         return StrokeEval(false, "Ujung coretan kurang tepat. Coba perpanjang atau sesuaikan arahnya.")
     }
-    // Check direction vector similarity
     val ux = uEnd.x - uStart.x
     val uy = uEnd.y - uStart.y
     val ex = eEnd.x - eStart.x
@@ -661,7 +839,7 @@ private fun evaluateStroke(user: List<StrokePt>, expected: KanjiStroke): StrokeE
     val eMag = sqrt(ex * ex + ey * ey).coerceAtLeast(0.001f)
     val cos = (ux * ex + uy * ey) / (uMag * eMag)
     if (cos < 0.25f) {
-        return StrokeEval(false, "Arah garis kurang sesuai dengan aturan shodo kanji.")
+        return StrokeEval(false, "Arah garis kurang sesuai dengan urutan coretan kanji.")
     }
     return StrokeEval(true, "Benar!")
 }

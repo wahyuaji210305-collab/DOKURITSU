@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +57,7 @@ import com.example.ui.components.SubScreenTopBar
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
 import com.example.ui.theme.CreamSurface
+import com.example.ui.theme.CreamSurfaceVariant
 import com.example.ui.theme.HairlineWarm
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.JapaneseSerifFontFamily
@@ -73,22 +78,23 @@ fun MatomeQuizScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    val questions = remember(level) {
-        if (level == null) {
+    var activeLevelFilter by remember { mutableStateOf(level) }
+    val questions = remember(activeLevelFilter) {
+        if (activeLevelFilter == null) {
             DokkaiAndMatomeData.matomeQuestions
         } else {
-            DokkaiAndMatomeData.matomeQuestions.filter { it.level == level }
+            DokkaiAndMatomeData.matomeQuestions.filter { it.level == activeLevelFilter }
                 .ifEmpty { DokkaiAndMatomeData.matomeQuestions }
         }
     }
 
-    var idx by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
-    var selectedOpt by remember { mutableStateOf<Int?>(null) }
-    val selectedOrder = remember(idx) { mutableStateListOf<Int>() }
-    var checked by remember { mutableStateOf(false) }
-    var isCorrect by remember { mutableStateOf(false) }
-    var finished by remember { mutableStateOf(false) }
+    var idx by remember(activeLevelFilter) { mutableIntStateOf(0) }
+    var score by remember(activeLevelFilter) { mutableIntStateOf(0) }
+    var selectedOpt by remember(activeLevelFilter, idx) { mutableStateOf<Int?>(null) }
+    val selectedOrder = remember(activeLevelFilter, idx) { mutableStateListOf<Int>() }
+    var checked by remember(activeLevelFilter, idx) { mutableStateOf(false) }
+    var isCorrect by remember(activeLevelFilter, idx) { mutableStateOf(false) }
+    var finished by remember(activeLevelFilter) { mutableStateOf(false) }
 
     val q = questions[idx.coerceIn(questions.indices)]
 
@@ -99,15 +105,45 @@ fun MatomeQuizScreen(
     ) {
         SubScreenTopBar(
             title = title,
-            subtitle = "Gaya ujian JLPT asli lengkap dengan pembahasan",
+            subtitle = "Standar JFT-Basic bertahap N5 hingga N1 · Terbuka penuh",
             onBack = onBack
         )
+
+        // Level filter strip (ALL, N5, N4, N3, N2, N1)
+        val filterOptions: List<JlptLevel?> = listOf(
+            null, JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(filterOptions) { lv ->
+                val selected = activeLevelFilter == lv
+                val count = if (lv == null) DokkaiAndMatomeData.matomeQuestions.size
+                else DokkaiAndMatomeData.matomeQuestions.count { it.level == lv }
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (selected) InkBlack else CreamSurface)
+                        .border(BorderStroke(1.dp, if (selected) InkBlack else HairlineWarm), CircleShape)
+                        .clickable { activeLevelFilter = lv }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "${lv?.code ?: "Semua"} ($count)",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = if (selected) CreamSurface else InkBlack
+                    )
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (finished) {
@@ -144,7 +180,7 @@ fun MatomeQuizScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Skor telah disimpan ke riwayat 5 percobaan terakhir di Profil.",
+                            text = "Skor tersimpan ke riwayat 5 percobaan terakhir di Profil.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStone,
                             textAlign = TextAlign.Center
@@ -167,6 +203,20 @@ fun MatomeQuizScreen(
                     PillTag(text = "${q.level.code} · ${q.type.label}")
                 }
                 HonestProgressBar(progress = (idx + 1).toFloat() / questions.size)
+
+                // JFT-Basic difficulty progression label
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(CreamSurfaceVariant)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = q.jftStandardNote,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BodyCharcoal
+                    )
+                }
 
                 EditorialCard {
                     Column(modifier = Modifier.padding(18.dp)) {
@@ -204,7 +254,6 @@ fun MatomeQuizScreen(
                 }
 
                 if (q.type == QuestionType.SENTENCE_ORDER) {
-                    // Sentence Order Builder
                     EditorialCard(
                         containerColor = when {
                             !checked -> CreamSurface
@@ -264,7 +313,6 @@ fun MatomeQuizScreen(
                         )
                     }
                 } else {
-                    // Multiple Choice
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         q.options.forEachIndexed { optIdx, opt ->
                             val isSelected = selectedOpt == optIdx
@@ -348,10 +396,13 @@ fun MatomeQuizScreen(
                             checked = true
                         } else if (idx < questions.lastIndex) {
                             idx++
-                            selectedOpt = null
-                            checked = false
                         } else {
-                            onFinishQuiz(title, level?.code ?: "N5-N2", score, questions.size)
+                            onFinishQuiz(
+                                title,
+                                activeLevelFilter?.code ?: "N5-N1",
+                                score,
+                                questions.size
+                            )
                             finished = true
                         }
                     },

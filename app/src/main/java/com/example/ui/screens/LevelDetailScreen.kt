@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Style
@@ -34,16 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.CurriculumData
 import com.example.data.JlptLevel
-import com.example.data.ProgressSnapshot
 import com.example.data.StudyRoute
 import com.example.data.UnitCategory
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.HonestProgressBar
-import com.example.ui.components.PillTag
 import com.example.ui.components.PrimaryPillButton
 import com.example.ui.components.SecondaryOutlinePillButton
 import com.example.ui.components.SectionKicker
@@ -52,10 +48,7 @@ import com.example.ui.components.formatIndonesianNumber
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
 import com.example.ui.theme.CreamSurface
-import com.example.ui.theme.CreamSurfaceVariant
 import com.example.ui.theme.InkBlack
-import com.example.ui.theme.MatchaGreen
-import com.example.ui.theme.MatchaSoft
 import com.example.ui.theme.MutedStone
 import com.example.ui.theme.VermilionRed
 import com.example.ui.theme.VermilionSoft
@@ -63,16 +56,13 @@ import com.example.ui.theme.VermilionSoft
 @Composable
 fun LevelDetailScreen(
     level: JlptLevel,
-    progress: ProgressSnapshot,
     memorizedCount: Int,
     onBack: () -> Unit,
     onNavigate: (StudyRoute) -> Unit
 ) {
     BackHandler(onBack = onBack)
 
-    val units = remember(level, progress.hasFullAccess) {
-        CurriculumData.buildUnitsForLevel(level, progress.hasFullAccess)
-    }
+    val units = remember(level) { CurriculumData.buildUnitsForLevel(level) }
 
     Column(
         modifier = Modifier
@@ -81,7 +71,7 @@ fun LevelDetailScreen(
     ) {
         SubScreenTopBar(
             title = "${level.title} (${level.subtitle})",
-            subtitle = "${formatIndonesianNumber(level.totalItems)} item · Unit 1 selalu gratis",
+            subtitle = "${formatIndonesianNumber(level.totalItems)} item · ${level.routePath}",
             onBack = onBack
         )
 
@@ -93,27 +83,22 @@ fun LevelDetailScreen(
             item {
                 EditorialCard {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                SectionKicker("RINGKASAN LEVEL ${level.code}")
-                                Text(
-                                    text = "$memorizedCount / ${formatIndonesianNumber(level.totalItems)} hafal",
-                                    style = MaterialTheme.typography.headlineSmall
-                                )
-                            }
-                            if (level.badgeLabel != null) {
-                                PillTag(text = level.badgeLabel)
-                            }
-                        }
+                        SectionKicker("RINGKASAN LEVEL ${level.code}")
+                        Text(
+                            text = "$memorizedCount / ${formatIndonesianNumber(level.totalItems)} hafal",
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = level.jftDescription,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = BodyCharcoal
+                        )
                         Spacer(Modifier.height(10.dp))
                         HonestProgressBar(progress = memorizedCount.toFloat() / level.totalItems)
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "Alur Belajar: pilih unit → tandai hafal → flashcard → cocokkan → matome.",
+                            text = "Alur belajar: pilih unit → pelajari & tandai hafal → uji dengan flashcard, cocokkan, kuis & matome.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStone
                         )
@@ -132,11 +117,11 @@ fun LevelDetailScreen(
                                     .testTag("level_flashcard_button")
                             )
                             SecondaryOutlinePillButton(
-                                text = "Matome",
+                                text = "Matome ${level.code}",
                                 onClick = {
                                     onNavigate(
                                         StudyRoute.MatomeQuiz(
-                                            level = if (level == JlptLevel.N1) null else level,
+                                            level = level,
                                             title = "Matome ${level.code}"
                                         )
                                     )
@@ -150,7 +135,6 @@ fun LevelDetailScreen(
                 }
             }
 
-            // Quick Study Mode Pills for this level
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -186,20 +170,16 @@ fun LevelDetailScreen(
             }
 
             item {
-                SectionKicker("DAFTAR UNIT (${level.vocabUnits} KOSAKATA · ${level.kanjiUnits} KANJI · ${level.grammarUnits} TATA BAHASA)")
+                SectionKicker("SEMUA UNIT TERBUKA (${level.vocabUnits} KOSAKATA · ${level.kanjiUnits} KANJI · ${level.grammarUnits} TATA BAHASA)")
             }
 
             items(units, key = { it.id }) { unit ->
-                val locked = !unit.isUnlocked
                 EditorialCard(
-                    containerColor = if (locked) CreamSurfaceVariant.copy(alpha = 0.6f) else CreamSurface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("unit_card_${unit.id}"),
                     onClick = {
-                        if (locked) {
-                            onNavigate(StudyRoute.FullAccessSheet)
-                        } else if (unit.category == UnitCategory.KANJI) {
+                        if (unit.category == UnitCategory.KANJI) {
                             onNavigate(StudyRoute.KanjiStudio())
                         } else {
                             onNavigate(StudyRoute.UnitStudy(level, unit.category, unit.unitNumber))
@@ -217,60 +197,38 @@ fun LevelDetailScreen(
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
-                                    when {
-                                        locked -> CreamSurfaceVariant
-                                        unit.category == UnitCategory.KANJI -> VermilionSoft
-                                        else -> InkBlack
-                                    }
+                                    if (unit.category == UnitCategory.KANJI) VermilionSoft else InkBlack
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = when {
-                                    locked -> Icons.Filled.Lock
-                                    unit.category == UnitCategory.KANJI -> Icons.Filled.Brush
-                                    unit.category == UnitCategory.GRAMMAR -> Icons.Filled.Quiz
-                                    else -> Icons.Filled.Style
+                                imageVector = when (unit.category) {
+                                    UnitCategory.KANJI -> Icons.Filled.Brush
+                                    UnitCategory.GRAMMAR -> Icons.Filled.Quiz
+                                    UnitCategory.VOCAB -> Icons.Filled.Style
                                 },
                                 contentDescription = null,
-                                tint = when {
-                                    locked -> MutedStone
-                                    unit.category == UnitCategory.KANJI -> VermilionRed
-                                    else -> CreamSurface
-                                },
+                                tint = if (unit.category == UnitCategory.KANJI) VermilionRed else CreamSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = unit.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (locked) BodyCharcoal else InkBlack
-                                )
-                                if (unit.unitNumber == 1) {
-                                    PillTag(
-                                        text = "Gratis",
-                                        containerColor = MatchaSoft,
-                                        contentColor = MatchaGreen
-                                    )
-                                }
-                            }
                             Text(
-                                text = "${unit.category.label} · ${unit.itemCount} item" +
-                                    if (locked) " · Terkunci" else "",
+                                text = unit.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = InkBlack
+                            )
+                            Text(
+                                text = "${unit.category.label} · ${unit.itemCount} item",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStone
                             )
                         }
                         Icon(
-                            imageVector = if (locked) Icons.Filled.Lock else Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = if (locked) "Terkunci" else "Buka unit",
-                            tint = if (locked) MutedStone else InkBlack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Buka unit",
+                            tint = InkBlack,
                             modifier = Modifier.size(18.dp)
                         )
                     }

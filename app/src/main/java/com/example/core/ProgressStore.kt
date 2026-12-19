@@ -56,13 +56,12 @@ class ProgressStore(context: Context) {
 
     private fun toJson(snapshot: ProgressSnapshot, pretty: Boolean = false): String {
         val root = JSONObject()
-        root.put("app", "DOKURITSU")
-        root.put("schemaVersion", 1)
+        root.put("app", "DOKURITSU 独立")
+        root.put("schemaVersion", 2)
         root.put("streakDays", snapshot.streakDays)
         root.put("lastStudyDate", snapshot.lastStudyDate)
         root.put("totalFocusMinutes", snapshot.totalFocusMinutes)
         root.put("completedPomodoros", snapshot.completedPomodoros)
-        root.put("hasFullAccess", snapshot.hasFullAccess)
 
         val memArr = JSONArray()
         snapshot.memorizedIds.sorted().forEach { memArr.put(it) }
@@ -156,8 +155,7 @@ class ProgressStore(context: Context) {
             streakDays = root.optInt("streakDays", 0),
             lastStudyDate = root.optString("lastStudyDate", ""),
             totalFocusMinutes = root.optInt("totalFocusMinutes", 0),
-            completedPomodoros = root.optInt("completedPomodoros", 0),
-            hasFullAccess = root.optBoolean("hasFullAccess", false)
+            completedPomodoros = root.optInt("completedPomodoros", 0)
         )
     }
 

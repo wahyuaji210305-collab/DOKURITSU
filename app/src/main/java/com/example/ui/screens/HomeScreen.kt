@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Spellcheck
@@ -52,8 +51,6 @@ import com.example.ui.components.PrimaryPillButton
 import com.example.ui.components.SecondaryOutlinePillButton
 import com.example.ui.components.SectionKicker
 import com.example.ui.components.formatIndonesianNumber
-import com.example.ui.theme.AmberGold
-import com.example.ui.theme.AmberSoft
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
 import com.example.ui.theme.CreamSurface
@@ -85,7 +82,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Brand Logo + Kicker + Hero Title Block
+        // Brand Logo + Kicker + Hero Block
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -95,7 +92,6 @@ fun HomeScreen(
                 ) {
                     BrandHeaderBlock(modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    // Honest Streak chip
                     Row(
                         modifier = Modifier
                             .clip(CircleShape)
@@ -122,7 +118,6 @@ fun HomeScreen(
 
                 Spacer(Modifier.height(22.dp))
 
-                // Exact 2-line hero display serif title: DOKU / RITSU!
                 Text(
                     text = "DOKU",
                     style = MaterialTheme.typography.displayLarge.copy(
@@ -132,17 +127,26 @@ fun HomeScreen(
                         fontWeight = FontWeight.Black
                     )
                 )
-                Text(
-                    text = "RITSU!",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 58.sp,
-                        lineHeight = 52.sp,
-                        color = InkBlack,
-                        fontWeight = FontWeight.Black
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "RITSU",
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontSize = 58.sp,
+                            lineHeight = 52.sp,
+                            color = InkBlack,
+                            fontWeight = FontWeight.Black
+                        )
                     )
-                )
+                    Text(
+                        text = "独立",
+                        fontFamily = JapaneseSerifFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 30.sp,
+                        color = VermilionRed,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
-                // Small red underline accent
                 Box(
                     modifier = Modifier
                         .width(44.dp)
@@ -151,20 +155,19 @@ fun HomeScreen(
                         .background(VermilionRed)
                 )
                 Spacer(Modifier.height(12.dp))
-                // Exact italic serif tagline
                 Text(
-                    text = "Tanpa LPK, mandiri dulu.",
+                    text = "Portal Pembelajaran JLPT (N5 hingga N1)",
                     style = HeroItalicSerifStyle.copy(fontStyle = FontStyle.Italic)
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Kuasai JLPT N5 hingga N1 secara mandiri, tanpa LPK, tanpa guru.",
+                    text = "Kuasai JLPT N5 hingga N1 dengan metode DOKURITSU yang menyenangkan.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = BodyCharcoal
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Dibuat oleh pembelajar mandiri, untuk pembelajar mandiri.",
+                    text = "Tanpa daftar akun, tanpa login, tanpa langganan bulanan. Semua terbuka penuh dan gratis.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStone
                 )
@@ -206,7 +209,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            SectionKicker("PROGRES JUJUR")
+                            SectionKicker("PROGRES & STREAK JUJUR")
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = "${progress.memorizedIds.size} item ditandai hafal",
@@ -214,9 +217,9 @@ fun HomeScreen(
                             )
                         }
                         PillTag(
-                            text = if (progress.hasFullAccess) "Akses Penuh" else "Tanpa Login",
-                            containerColor = if (progress.hasFullAccess) MatchaSoft else CreamSurfaceVariant,
-                            contentColor = if (progress.hasFullAccess) MatchaGreen else BodyCharcoal
+                            text = "Terbuka Penuh",
+                            containerColor = MatchaSoft,
+                            contentColor = MatchaGreen
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -224,7 +227,7 @@ fun HomeScreen(
                     HonestProgressBar(progress = progress.memorizedIds.size / totalGoal)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Bar hanya naik jika Anda sendiri menandai \"Sudah Hafal\". Total jalur: 8.405 item N5–N1 + Kana.",
+                        text = "Bar progres hanya naik jika Anda menandai kata \"sudah hafal\". Total jalur: 8.405 item N5–N1 + Kana.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedStone
                     )
@@ -235,14 +238,14 @@ fun HomeScreen(
         // Interactive Quick Studio Actions
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionKicker("LATIHAN INTERAKTIF")
+                SectionKicker("FITUR UTAMA")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     QuickFeatureTile(
                         title = "Coretan Kanji",
-                        subtitle = "Animasi & kuis tulis",
+                        subtitle = "50 kanji Minna I & II",
                         icon = Icons.Filled.Brush,
                         modifier = Modifier
                             .weight(1f)
@@ -251,7 +254,7 @@ fun HomeScreen(
                     )
                     QuickFeatureTile(
                         title = "Matome JLPT",
-                        subtitle = "12 soal + bahas",
+                        subtitle = "25 soal JFT-Basic N5–N1",
                         icon = Icons.Filled.Quiz,
                         modifier = Modifier
                             .weight(1f)
@@ -288,14 +291,14 @@ fun HomeScreen(
         // Exact JLPT Path Header
         item {
             Column {
-                SectionKicker("JALUR LEVEL RESMI")
+                SectionKicker("JALUR LEVEL & JUMLAH ITEM")
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "Pilih Level Belajar",
                     style = MaterialTheme.typography.headlineMedium
                 )
                 Text(
-                    text = "Unit 1 gratis di semua level. Kosakata & kanji 20 item/unit, tata bahasa 15 item/unit.",
+                    text = "Semua unit terbuka penuh. Kosakata & kanji 20 item/unit, tata bahasa 15 item/unit.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStone
                 )
@@ -319,18 +322,11 @@ fun HomeScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Kanji/Level square stamp (hanko aesthetic)
                     Box(
                         modifier = Modifier
                             .size(54.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                when {
-                                    level == JlptLevel.KANA -> CreamSurfaceVariant
-                                    level == JlptLevel.N4 -> VermilionSoft
-                                    else -> InkBlack
-                                }
-                            ),
+                            .background(if (level == JlptLevel.KANA) CreamSurfaceVariant else InkBlack),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -338,42 +334,36 @@ fun HomeScreen(
                             fontFamily = if (level == JlptLevel.KANA) JapaneseSerifFontFamily else DisplaySerifFontFamily,
                             fontWeight = FontWeight.Black,
                             fontSize = if (level == JlptLevel.KANA) 18.sp else 20.sp,
-                            color = when {
-                                level == JlptLevel.KANA -> InkBlack
-                                level == JlptLevel.N4 -> VermilionRed
-                                else -> CreamSurface
-                            }
+                            color = if (level == JlptLevel.KANA) InkBlack else CreamSurface
                         )
                     }
 
                     Spacer(Modifier.width(14.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = level.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = InkBlack,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            if (level.badgeLabel != null) {
-                                PillTag(
-                                    text = level.badgeLabel,
-                                    containerColor = if (level == JlptLevel.N4) VermilionSoft else MatchaSoft,
-                                    contentColor = if (level == JlptLevel.N4) VermilionRed else MatchaGreen
-                                )
-                            }
-                        }
+                        Text(
+                            text = "${level.title} (${level.subtitle})",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = InkBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "${level.subtitle} · ${formatIndonesianNumber(level.totalItems)} item",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = BodyCharcoal
+                            text = "${formatIndonesianNumber(level.totalItems)} item · ${level.routePath}",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = VermilionRed,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = level.jftDescription,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = BodyCharcoal,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(Modifier.height(8.dp))
                         HonestProgressBar(progress = ratio)
@@ -425,13 +415,13 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        SectionKicker("PELAJARAN TAMBAHAN")
+                        SectionKicker("PELAJARAN TAMBAHAN (CHEATSHEET)")
                         Text(
-                            text = "Cheatsheet Ringkas",
+                            text = "Konjugasi, Keigo & Josuushi",
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Perubahan Kata Kerja · Keigo · Josuushi",
+                            text = "Perubahan Kata Kerja · Sonkeigo & Kenjougo · Josuushi",
                             style = MaterialTheme.typography.bodySmall,
                             color = BodyCharcoal
                         )
@@ -442,45 +432,6 @@ fun HomeScreen(
                         tint = InkBlack,
                         modifier = Modifier.size(18.dp)
                     )
-                }
-            }
-        }
-
-        // Traktir Seikhlasnya Card (if not unlocked)
-        if (!progress.hasFullAccess) {
-            item {
-                EditorialCard(
-                    containerColor = AmberSoft,
-                    borderColor = AmberGold.copy(alpha = 0.35f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("home_full_access_card"),
-                    onClick = { onNavigate(StudyRoute.FullAccessSheet) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.LockOpen,
-                            contentDescription = "Akses penuh",
-                            tint = AmberGold,
-                            modifier = Modifier.size(26.dp)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Akses Penuh Seumur Hidup",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = InkBlack
-                            )
-                            Text(
-                                text = "Sekali traktir seikhlasnya — buka semua unit N5–N1, semua Dokkai, Matome & Cheatsheet.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = BodyCharcoal
-                            )
-                        }
-                    }
                 }
             }
         }

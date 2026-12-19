@@ -5,32 +5,33 @@ enum class JlptLevel(
     val code: String,
     val title: String,
     val subtitle: String,
+    val routePath: String,
+    val jftDescription: String,
     val totalItems: Int,
-    val badgeLabel: String? = null,
     val vocabUnits: Int,
     val kanjiUnits: Int,
-    val grammarUnits: Int,
-    val isFreeAll: Boolean = false
+    val grammarUnits: Int
 ) {
     KANA(
         id = "kana",
         code = "かな",
         title = "Hiragana & Katakana",
         subtitle = "Fondasi",
+        routePath = "/dashboard/kana",
+        jftDescription = "Seluruh huruf dasar, dakuten, handakuten, dan yoon",
         totalItems = 208,
-        badgeLabel = "Gratis Penuh",
         vocabUnits = 11,
         kanjiUnits = 0,
-        grammarUnits = 0,
-        isFreeAll = true
+        grammarUnits = 0
     ),
     N5(
         id = "n5",
         code = "N5",
-        title = "N5 Pemula",
+        title = "N5 - Pemula",
         subtitle = "Dasar",
+        routePath = "/dashboard/n5",
+        jftDescription = "Mengikuti standar JFT-Basic level paling dasar",
         totalItems = 804,
-        badgeLabel = null,
         vocabUnits = 27,
         kanjiUnits = 6,
         grammarUnits = 10
@@ -38,10 +39,11 @@ enum class JlptLevel(
     N4(
         id = "n4",
         code = "N4",
-        title = "N4 Pra-Menengah",
+        title = "N4 - Pra-Menengah",
         subtitle = "Lanjutan",
+        routePath = "/dashboard/n4",
+        jftDescription = "Mengikuti standar JFT-Basic, naik satu tingkat dari N5",
         totalItems = 859,
-        badgeLabel = "Syarat Tokutei",
         vocabUnits = 28,
         kanjiUnits = 8,
         grammarUnits = 10
@@ -49,10 +51,11 @@ enum class JlptLevel(
     N3(
         id = "n3",
         code = "N3",
-        title = "N3 Menengah",
+        title = "N3 - Menengah",
         subtitle = "Pro",
+        routePath = "/dashboard/n3",
+        jftDescription = "Mengikuti standar JFT-Basic, naik satu tingkat dari N4",
         totalItems = 2266,
-        badgeLabel = null,
         vocabUnits = 75,
         kanjiUnits = 18,
         grammarUnits = 27
@@ -60,10 +63,11 @@ enum class JlptLevel(
     N2(
         id = "n2",
         code = "N2",
-        title = "N2 Menengah Atas",
+        title = "N2 - Menengah Atas",
         subtitle = "Bisnis",
+        routePath = "/dashboard/n2",
+        jftDescription = "Mengikuti standar JFT-Basic, naik satu tingkat dari N3",
         totalItems = 2179,
-        badgeLabel = null,
         vocabUnits = 72,
         kanjiUnits = 19,
         grammarUnits = 24
@@ -71,10 +75,11 @@ enum class JlptLevel(
     N1(
         id = "n1",
         code = "N1",
-        title = "N1 Mahir",
+        title = "N1 - Mahir",
         subtitle = "Native",
+        routePath = "/dashboard/n1",
+        jftDescription = "Mengikuti standar JFT-Basic level tertinggi",
         totalItems = 2089,
-        badgeLabel = null,
         vocabUnits = 68,
         kanjiUnits = 22,
         grammarUnits = 20
@@ -142,10 +147,17 @@ data class StrokePt(val x: Float, val y: Float)
 
 data class KanjiStroke(val points: List<StrokePt>)
 
+enum class MinnaVolume(val label: String) {
+    MINNA_1("Minna I"),
+    MINNA_2("Minna II")
+}
+
 data class KanjiItem(
     val id: String,
     val level: JlptLevel,
     val unit: Int,
+    val minnaVolume: MinnaVolume,
+    val minnaChapter: Int,
     val char: String,
     val meaning: String,
     val onyomi: String,
@@ -173,7 +185,6 @@ data class DokkaiPassage(
     val level: JlptLevel,
     val title: String,
     val subtitle: String,
-    val isFree: Boolean,
     val minutesRead: Int,
     val tokens: List<DokkaiToken>,
     val fullTranslation: String,
@@ -193,6 +204,7 @@ data class MatomeQuestion(
     val id: String,
     val level: JlptLevel,
     val type: QuestionType,
+    val jftStandardNote: String,
     val promptJp: String,
     val promptHint: String,
     val options: List<String>,
@@ -226,7 +238,6 @@ data class StudyUnitInfo(
     val unitNumber: Int,
     val title: String,
     val itemCount: Int,
-    val isUnlocked: Boolean,
     val hasFullContent: Boolean
 )
 
@@ -253,8 +264,7 @@ data class ProgressSnapshot(
     val streakDays: Int = 0,
     val lastStudyDate: String = "",
     val totalFocusMinutes: Int = 0,
-    val completedPomodoros: Int = 0,
-    val hasFullAccess: Boolean = false
+    val completedPomodoros: Int = 0
 )
 
 enum class AppTab(val label: String) {
@@ -275,5 +285,4 @@ sealed interface StudyRoute {
     data class MatomeQuiz(val level: JlptLevel? = null, val title: String = "Matome no Mondai") : StudyRoute
     data class DokkaiReader(val passageId: String) : StudyRoute
     data class Cheatsheet(val initialTab: Int = 0) : StudyRoute
-    data object FullAccessSheet : StudyRoute
 }

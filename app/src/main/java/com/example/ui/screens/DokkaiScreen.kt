@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -28,9 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -69,7 +66,6 @@ import com.example.ui.components.SubScreenTopBar
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
 import com.example.ui.theme.CreamSurface
-import com.example.ui.theme.CreamSurfaceVariant
 import com.example.ui.theme.HairlineWarm
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.JapaneseSerifFontFamily
@@ -83,12 +79,11 @@ import com.example.ui.theme.VermilionSoft
 fun DokkaiListScreen(
     progress: ProgressSnapshot,
     onOpenPassage: (String) -> Unit,
-    onOpenFullAccess: () -> Unit,
     onSpeak: (String) -> Unit,
     onRemoveDict: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Bacaan, 1 = Kamus Tersimpan
+    var selectedTab by remember { mutableIntStateOf(0) }
 
     LazyColumn(
         modifier = modifier
@@ -103,7 +98,7 @@ fun DokkaiListScreen(
                 Spacer(Modifier.height(4.dp))
                 Text("Dokkai Tap-a-Word", style = MaterialTheme.typography.displaySmall)
                 Text(
-                    "Ketuk kata bergaris putus untuk melihat arti & simpan langsung ke kamus perangkat.",
+                    "Semua bacaan terbuka penuh. Ketuk kata bergaris putus untuk melihat artinya & simpan ke kamus perangkat.",
                     style = MaterialTheme.typography.bodySmall,
                     color = BodyCharcoal
                 )
@@ -139,13 +134,11 @@ fun DokkaiListScreen(
 
         if (selectedTab == 0) {
             items(DokkaiAndMatomeData.dokkaiList, key = { it.id }) { p ->
-                val unlocked = p.isFree || progress.hasFullAccess
                 EditorialCard(
-                    containerColor = if (unlocked) CreamSurface else CreamSurfaceVariant.copy(alpha = 0.65f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dokkai_card_${p.id}"),
-                    onClick = { if (unlocked) onOpenPassage(p.id) else onOpenFullAccess() }
+                    onClick = { onOpenPassage(p.id) }
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -153,14 +146,7 @@ fun DokkaiListScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                PillTag(text = p.level.code)
-                                PillTag(
-                                    text = if (p.isFree) "Gratis" else if (unlocked) "Terbuka" else "Terkunci",
-                                    containerColor = if (unlocked) MatchaSoft else CreamSurfaceVariant,
-                                    contentColor = if (unlocked) MatchaGreen else MutedStone
-                                )
-                            }
+                            PillTag(text = p.level.code)
                             Text(
                                 text = "${p.minutesRead} mnt baca",
                                 style = MaterialTheme.typography.bodySmall,
@@ -187,14 +173,14 @@ fun DokkaiListScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = if (unlocked) "Mulai membaca" else "Buka dengan Akses Penuh",
+                                text = "Mulai membaca",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (unlocked) VermilionRed else BodyCharcoal
+                                color = VermilionRed
                             )
                             Icon(
-                                imageVector = if (unlocked) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.Lock,
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = null,
-                                tint = if (unlocked) VermilionRed else MutedStone,
+                                tint = VermilionRed,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -406,7 +392,6 @@ fun DokkaiReaderScreen(
                 }
             }
 
-            // Comprehension Mini-Quiz
             EditorialCard {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionKicker("PERTANYAAN PEMAHAMAN")

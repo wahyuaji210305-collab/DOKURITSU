@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,12 +20,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,8 +48,6 @@ import com.example.ui.components.PillTag
 import com.example.ui.components.PrimaryPillButton
 import com.example.ui.components.SecondaryOutlinePillButton
 import com.example.ui.components.SectionKicker
-import com.example.ui.theme.AmberGold
-import com.example.ui.theme.AmberSoft
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
 import com.example.ui.theme.CreamSurface
@@ -127,10 +121,10 @@ fun ProfileScreen(
             ) {
                 EnsoCircleLogo(size = 56.dp)
                 Column {
-                    SectionKicker("PEMBELAJAR MANDIRI · LOKAL")
+                    SectionKicker("DOKURITSU 独立 · LOKAL")
                     Text("Profil & Progres", style = MaterialTheme.typography.displaySmall)
                     Text(
-                        "Tanpa akun, tanpa login. Semua data tersimpan di perangkat ini.",
+                        "Tanpa akun, tanpa login, tanpa langganan. Semua fitur terbuka penuh.",
                         style = MaterialTheme.typography.bodySmall,
                         color = BodyCharcoal
                     )
@@ -169,44 +163,6 @@ fun ProfileScreen(
                             color = MutedStone
                         )
                     }
-                }
-            }
-        }
-
-        // Full Access Status Card
-        item {
-            EditorialCard(
-                containerColor = if (progress.hasFullAccess) MatchaSoft else AmberSoft,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("profile_access_card"),
-                onClick = { onNavigate(StudyRoute.FullAccessSheet) }
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.LockOpen,
-                        contentDescription = null,
-                        tint = if (progress.hasFullAccess) MatchaGreen else AmberGold,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            if (progress.hasFullAccess) "Akses Penuh Aktif (Seumur Hidup)" else "Status: Akses Gratis",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = InkBlack
-                        )
-                        Text(
-                            if (progress.hasFullAccess) "Terima kasih telah mendukung DOKURITSU! Semua unit terbuka."
-                            else "Unit 1 semua level & Kana gratis. Ketuk untuk lihat opsi sekali traktir.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BodyCharcoal
-                        )
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = InkBlack)
                 }
             }
         }
@@ -288,9 +244,9 @@ fun ProfileScreen(
         item {
             EditorialCard {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionKicker("CADANGAN DATA (1 FILE JSON)")
+                    SectionKicker("EXPORT / IMPORT PROGRES (JSON)")
                     Text(
-                        "Simpan atau pindahkan progres belajar, kamus perangkat, dan riwayat kuis Anda ke HP lain tanpa akun.",
+                        "Progres disimpan di perangkat dan bisa di-export/import sebagai satu file JSON.",
                         style = MaterialTheme.typography.bodySmall,
                         color = BodyCharcoal
                     )

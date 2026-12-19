@@ -39,7 +39,7 @@ object CheatsheetData {
                 CheatsheetRow("聞く (Tanya)", "お聞きになる", "伺う (うかがう)", "聞きます"),
                 CheatsheetRow("知る (Tahu)", "ご存じだ", "存じる", "知っています")
             ),
-            tip = "Kunci Tokutei & Bisnis: gunakan Kenjougo untuk tindakan diri sendiri/perusahaan sendiri, dan Sonkeigo untuk atasan atau klien."
+            tip = "Kunci JFT-Basic & Bisnis: gunakan Kenjougo untuk tindakan diri sendiri/perusahaan sendiri, dan Sonkeigo untuk atasan atau klien."
         ),
         CheatsheetSection(
             id = "josuushi",

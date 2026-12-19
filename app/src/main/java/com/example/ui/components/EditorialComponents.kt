@@ -144,29 +144,29 @@ fun BrandHeaderBlock(
                                 color = InkBlack,
                                 fontFamily = DisplaySerifFontFamily,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 21.sp,
+                                fontSize = 20.sp,
                                 letterSpacing = 0.4.sp
                             )
                         ) {
-                            append("DOKURITSU")
+                            append("DOKURITSU ")
                         }
                         withStyle(
                             SpanStyle(
                                 color = VermilionRed,
-                                fontFamily = DisplaySerifFontFamily,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 21.sp
+                                fontFamily = JapaneseSerifFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
                             )
                         ) {
-                            append("!")
+                            append("独立")
                         }
                     }
                 )
                 Text(
-                    text = "PORTAL JLPT N5-N1 · BELAJAR MANDIRI",
+                    text = "PORTAL PEMBELAJARAN JLPT (N5-N1)",
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = VermilionRed,
-                        letterSpacing = 1.35.sp,
+                        letterSpacing = 1.25.sp,
                         fontSize = 9.5.sp
                     )
                 )
