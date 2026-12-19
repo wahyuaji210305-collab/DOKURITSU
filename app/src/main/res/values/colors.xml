@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream_ivory">#FFFAF6EE</color>
+    <color name="paper_surface">#FFFFFDF9</color>
+    <color name="ink_black">#FF111111</color>
+    <color name="body_charcoal">#FF4A4A44</color>
+    <color name="vermilion_red">#FFC1271B</color>
+    <color name="border_warm">#FFE3DAC8</color>
+</resources>

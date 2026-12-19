@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">DOKURITSU!</string>
+    <string name="brand_wordmark">DOKURITSU</string>
+    <string name="brand_kanji">独立</string>
+    <string name="brand_kicker">PORTAL JLPT N5-N1 · BELAJAR MANDIRI</string>
+    <string name="hero_tagline">Tanpa LPK, mandiri dulu.</string>
+    <string name="hero_main_tagline">Kuasai JLPT N5 hingga N1 secara mandiri, tanpa LPK, tanpa guru.</string>
+    <string name="hero_sub_tagline">Dibuat oleh pembelajar mandiri, untuk pembelajar mandiri.</string>
+    <string name="nav_home">Rumah</string>
+    <string name="nav_kana">Kana</string>
+    <string name="nav_dokkai">Dokkai</string>
+    <string name="nav_timer">Timer</string>
+    <string name="nav_profile">Profil</string>
+</resources>

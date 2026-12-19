@@ -1,0 +1,6 @@
+{
+  "name": "DOKURITSU!",
+  "description": "Portal Pembelajaran JLPT N5 hingga N1 mandiri untuk pembelajar Indonesia, tanpa akun dan tanpa langganan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
