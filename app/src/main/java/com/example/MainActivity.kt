@@ -144,6 +144,21 @@ private fun DokuritsuApp(
                             onOpenFlashcards = {
                                 vm.navigateTo(StudyRoute.Flashcards(route.level, route.category, route.unitNumber))
                             },
+                            onOpenQuiz = {
+                                vm.navigateTo(
+                                    StudyRoute.MatomeQuiz(
+                                        level = route.level,
+                                        unitNumber = route.unitNumber,
+                                        title = "Kuis ${route.level.code} Unit ${route.unitNumber}"
+                                    )
+                                )
+                            },
+                            onOpenMatch = {
+                                vm.navigateTo(StudyRoute.MatchGame(route.level, route.unitNumber))
+                            },
+                            onOpenScramble = {
+                                vm.navigateTo(StudyRoute.ScrambleGame(route.level, route.unitNumber))
+                            },
                             onToggleMemorized = vm::toggleMemorized,
                             onSpeak = { vm.speak(it) }
                         )
@@ -157,6 +172,8 @@ private fun DokuritsuApp(
                         )
                         is StudyRoute.KanjiStudio -> KanjiStrokeScreen(
                             initialKanjiId = route.initialKanjiId,
+                            level = route.level,
+                            unitNumber = route.unitNumber,
                             progress = progress,
                             onBack = { vm.navigateBack() },
                             onToggleMemorized = vm::toggleMemorized,
@@ -164,22 +181,25 @@ private fun DokuritsuApp(
                         )
                         is StudyRoute.MatchGame -> MatchGameScreen(
                             level = route.level,
+                            unitNumber = route.unitNumber,
                             onBack = { vm.navigateBack() },
                             onSpeak = { vm.speak(it) },
                             onFinishRound = { sc, tot ->
-                                vm.recordQuizAttempt("Cocokkan Kata", route.level.code, sc, tot)
+                                vm.recordQuizAttempt("Cocokkan Kata U${route.unitNumber}", route.level.code, sc, tot)
                             }
                         )
                         is StudyRoute.ScrambleGame -> ScrambleGameScreen(
                             level = route.level,
+                            unitNumber = route.unitNumber,
                             onBack = { vm.navigateBack() },
                             onSpeak = { vm.speak(it) },
                             onFinishRound = { sc, tot ->
-                                vm.recordQuizAttempt("Susun Huruf", route.level.code, sc, tot)
+                                vm.recordQuizAttempt("Susun Huruf U${route.unitNumber}", route.level.code, sc, tot)
                             }
                         )
                         is StudyRoute.MatomeQuiz -> MatomeQuizScreen(
                             level = route.level,
+                            unitNumber = route.unitNumber,
                             title = route.title,
                             onBack = { vm.navigateBack() },
                             onSpeak = { vm.speak(it) },

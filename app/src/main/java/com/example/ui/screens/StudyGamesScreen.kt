@@ -57,16 +57,16 @@ import com.example.ui.theme.VermilionSoft
 @Composable
 fun MatchGameScreen(
     level: JlptLevel,
+    unitNumber: Int = 1,
     onBack: () -> Unit,
     onSpeak: (String) -> Unit,
     onFinishRound: (score: Int, total: Int) -> Unit
 ) {
     BackHandler(onBack = onBack)
 
-    var roundSeed by remember { mutableIntStateOf(0) }
-    val pool = remember(level, roundSeed) {
-        val base = CurriculumData.vocabFor(level).ifEmpty { CurriculumData.n5Vocab }
-        base.shuffled().take(6)
+    var roundSeed by remember(level, unitNumber) { mutableIntStateOf(0) }
+    val pool = remember(level, unitNumber, roundSeed) {
+        CurriculumData.vocabFor(level, unitNumber).shuffled().take(6)
     }
     val leftWords = remember(pool) { pool.shuffled() }
     val rightMeanings = remember(pool) { pool.shuffled() }
@@ -76,6 +76,20 @@ fun MatchGameScreen(
     var wrongFlash by remember(roundSeed) { mutableStateOf(false) }
     var mistakes by remember(roundSeed) { mutableIntStateOf(0) }
     var roundSaved by remember(roundSeed) { mutableStateOf(false) }
+
+    if (pool.isEmpty()) {
+        Column(modifier = Modifier.fillMaxSize().background(CreamIvory)) {
+            SubScreenTopBar(
+                title = "Cocokkan Kata (${level.code} · Unit $unitNumber)",
+                subtitle = "Belum ada kosakata untuk unit ini",
+                onBack = onBack
+            )
+            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text("Belum ada kosakata unik untuk unit ini.", color = BodyCharcoal)
+            }
+        }
+        return
+    }
 
     val isDone = matchedIds.size == pool.size && pool.isNotEmpty()
     if (isDone && !roundSaved) {
@@ -90,8 +104,8 @@ fun MatchGameScreen(
             .background(CreamIvory)
     ) {
         SubScreenTopBar(
-            title = "Cocokkan Kata (${level.code})",
-            subtitle = "Pasangkan kosakata Jepang dengan arti Indonesianya",
+            title = "Cocokkan Kata (${level.code} · U$unitNumber)",
+            subtitle = "Pasangkan kosakata unik unit ini dengan artinya",
             onBack = onBack
         )
 
@@ -265,21 +279,38 @@ fun MatchGameScreen(
 @Composable
 fun ScrambleGameScreen(
     level: JlptLevel,
+    unitNumber: Int = 1,
     onBack: () -> Unit,
     onSpeak: (String) -> Unit,
     onFinishRound: (score: Int, total: Int) -> Unit
 ) {
     BackHandler(onBack = onBack)
 
-    val words = remember(level) {
-        val base = CurriculumData.vocabFor(level).ifEmpty { CurriculumData.n5Vocab }
-        base.filter { it.furigana.length >= 2 }.shuffled().take(5)
+    val words = remember(level, unitNumber) {
+        CurriculumData.vocabFor(level, unitNumber)
+            .filter { it.furigana.length >= 2 }
+            .shuffled()
+            .take(5)
     }
-    var idx by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
-    var checked by remember { mutableStateOf(false) }
-    var isCorrect by remember { mutableStateOf(false) }
-    var finished by remember { mutableStateOf(false) }
+    var idx by remember(level, unitNumber) { mutableIntStateOf(0) }
+    var score by remember(level, unitNumber) { mutableIntStateOf(0) }
+    var checked by remember(level, unitNumber) { mutableStateOf(false) }
+    var isCorrect by remember(level, unitNumber) { mutableStateOf(false) }
+    var finished by remember(level, unitNumber) { mutableStateOf(false) }
+
+    if (words.isEmpty()) {
+        Column(modifier = Modifier.fillMaxSize().background(CreamIvory)) {
+            SubScreenTopBar(
+                title = "Susun Huruf (${level.code} · Unit $unitNumber)",
+                subtitle = "Belum ada kosakata untuk unit ini",
+                onBack = onBack
+            )
+            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text("Belum ada kosakata unik untuk unit ini.", color = BodyCharcoal)
+            }
+        }
+        return
+    }
 
     val currentWord = words[idx.coerceIn(words.indices)]
     val chars = remember(currentWord.id) {
@@ -293,8 +324,8 @@ fun ScrambleGameScreen(
             .background(CreamIvory)
     ) {
         SubScreenTopBar(
-            title = "Susun Huruf (${level.code})",
-            subtitle = "Rangkai hiragana menjadi kata utuh yang benar",
+            title = "Susun Huruf (${level.code} · U$unitNumber)",
+            subtitle = "Rangkai hiragana menjadi kata unik dari unit ini",
             onBack = onBack
         )
 

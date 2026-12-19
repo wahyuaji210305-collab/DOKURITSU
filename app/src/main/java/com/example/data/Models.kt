@@ -203,6 +203,7 @@ enum class QuestionType(val label: String) {
 data class MatomeQuestion(
     val id: String,
     val level: JlptLevel,
+    val unit: Int = 1,
     val type: QuestionType,
     val jftStandardNote: String,
     val promptJp: String,
@@ -279,10 +280,18 @@ sealed interface StudyRoute {
     data class LevelDetail(val level: JlptLevel) : StudyRoute
     data class UnitStudy(val level: JlptLevel, val category: UnitCategory, val unitNumber: Int) : StudyRoute
     data class Flashcards(val level: JlptLevel, val category: UnitCategory, val unitNumber: Int) : StudyRoute
-    data class KanjiStudio(val initialKanjiId: String? = null) : StudyRoute
-    data class MatchGame(val level: JlptLevel) : StudyRoute
-    data class ScrambleGame(val level: JlptLevel) : StudyRoute
-    data class MatomeQuiz(val level: JlptLevel? = null, val title: String = "Matome no Mondai") : StudyRoute
+    data class KanjiStudio(
+        val initialKanjiId: String? = null,
+        val level: JlptLevel? = null,
+        val unitNumber: Int? = null
+    ) : StudyRoute
+    data class MatchGame(val level: JlptLevel, val unitNumber: Int = 1) : StudyRoute
+    data class ScrambleGame(val level: JlptLevel, val unitNumber: Int = 1) : StudyRoute
+    data class MatomeQuiz(
+        val level: JlptLevel? = null,
+        val unitNumber: Int? = null,
+        val title: String = "Matome no Mondai"
+    ) : StudyRoute
     data class DokkaiReader(val passageId: String) : StudyRoute
     data class Cheatsheet(val initialTab: Int = 0) : StudyRoute
 }

@@ -71,6 +71,7 @@ import com.example.ui.theme.VermilionSoft
 @Composable
 fun MatomeQuizScreen(
     level: JlptLevel?,
+    unitNumber: Int? = null,
     title: String,
     onBack: () -> Unit,
     onSpeak: (String) -> Unit,
@@ -78,23 +79,47 @@ fun MatomeQuizScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    var activeLevelFilter by remember { mutableStateOf(level) }
-    val questions = remember(activeLevelFilter) {
-        if (activeLevelFilter == null) {
-            DokkaiAndMatomeData.matomeQuestions
-        } else {
-            DokkaiAndMatomeData.matomeQuestions.filter { it.level == activeLevelFilter }
-                .ifEmpty { DokkaiAndMatomeData.matomeQuestions }
-        }
+    val isUnitScoped = unitNumber != null
+    var activeLevelFilter by remember(level, unitNumber) { mutableStateOf(level) }
+    val questions = remember(activeLevelFilter, unitNumber) {
+        DokkaiAndMatomeData.matomeQuestionsFor(activeLevelFilter, unitNumber)
     }
 
-    var idx by remember(activeLevelFilter) { mutableIntStateOf(0) }
-    var score by remember(activeLevelFilter) { mutableIntStateOf(0) }
-    var selectedOpt by remember(activeLevelFilter, idx) { mutableStateOf<Int?>(null) }
-    val selectedOrder = remember(activeLevelFilter, idx) { mutableStateListOf<Int>() }
-    var checked by remember(activeLevelFilter, idx) { mutableStateOf(false) }
-    var isCorrect by remember(activeLevelFilter, idx) { mutableStateOf(false) }
-    var finished by remember(activeLevelFilter) { mutableStateOf(false) }
+    var idx by remember(activeLevelFilter, unitNumber) { mutableIntStateOf(0) }
+    var score by remember(activeLevelFilter, unitNumber) { mutableIntStateOf(0) }
+    var selectedOpt by remember(activeLevelFilter, unitNumber, idx) { mutableStateOf<Int?>(null) }
+    val selectedOrder = remember(activeLevelFilter, unitNumber, idx) { mutableStateListOf<Int>() }
+    var checked by remember(activeLevelFilter, unitNumber, idx) { mutableStateOf(false) }
+    var isCorrect by remember(activeLevelFilter, unitNumber, idx) { mutableStateOf(false) }
+    var finished by remember(activeLevelFilter, unitNumber) { mutableStateOf(false) }
+
+    if (questions.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CreamIvory)
+        ) {
+            SubScreenTopBar(
+                title = title,
+                subtitle = "Belum ada soal unik untuk unit ini",
+                onBack = onBack
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Belum ada soal unik untuk ${level?.code ?: ""} Unit ${unitNumber ?: "-"}.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BodyCharcoal,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        return
+    }
 
     val q = questions[idx.coerceIn(questions.indices)]
 
@@ -105,35 +130,41 @@ fun MatomeQuizScreen(
     ) {
         SubScreenTopBar(
             title = title,
-            subtitle = "Standar JFT-Basic bertahap N5 hingga N1 · Terbuka penuh",
+            subtitle = if (isUnitScoped) {
+                "${level?.code ?: ""} Unit $unitNumber · ${questions.size} soal unik khusus unit ini"
+            } else {
+                "Standar JFT-Basic bertahap N5 hingga N1 · Terbuka penuh"
+            },
             onBack = onBack
         )
 
-        // Level filter strip (ALL, N5, N4, N3, N2, N1)
-        val filterOptions: List<JlptLevel?> = listOf(
-            null, JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1
-        )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(filterOptions) { lv ->
-                val selected = activeLevelFilter == lv
-                val count = if (lv == null) DokkaiAndMatomeData.matomeQuestions.size
-                else DokkaiAndMatomeData.matomeQuestions.count { it.level == lv }
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(if (selected) InkBlack else CreamSurface)
-                        .border(BorderStroke(1.dp, if (selected) InkBlack else HairlineWarm), CircleShape)
-                        .clickable { activeLevelFilter = lv }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        text = "${lv?.code ?: "Semua"} ($count)",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (selected) CreamSurface else InkBlack
-                    )
+        // Level filter strip (only shown in global Matome mode)
+        if (!isUnitScoped) {
+            val filterOptions: List<JlptLevel?> = listOf(
+                null, JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1
+            )
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filterOptions) { lv ->
+                    val selected = activeLevelFilter == lv
+                    val count = if (lv == null) DokkaiAndMatomeData.matomeQuestions.size
+                    else DokkaiAndMatomeData.matomeQuestions.count { it.level == lv }
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (selected) InkBlack else CreamSurface)
+                            .border(BorderStroke(1.dp, if (selected) InkBlack else HairlineWarm), CircleShape)
+                            .clickable { activeLevelFilter = lv }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "${lv?.code ?: "Semua"} ($count)",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (selected) CreamSurface else InkBlack
+                        )
+                    }
                 }
             }
         }

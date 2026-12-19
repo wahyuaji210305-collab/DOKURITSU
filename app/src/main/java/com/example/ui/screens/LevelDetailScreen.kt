@@ -170,7 +170,10 @@ fun LevelDetailScreen(
             }
 
             item {
-                SectionKicker("SEMUA UNIT TERBUKA (${level.vocabUnits} KOSAKATA · ${level.kanjiUnits} KANJI · ${level.grammarUnits} TATA BAHASA)")
+                val vCount = CurriculumData.availableVocabUnitsFor(level).size
+                val kCount = com.example.data.KanjiData.availableUnitsFor(level).size
+                val gCount = CurriculumData.availableGrammarUnitsFor(level).size
+                SectionKicker("UNIT UNIK TERBUKA ($vCount KOSAKATA · $kCount KANJI · $gCount TATA BAHASA)")
             }
 
             items(units, key = { it.id }) { unit ->
@@ -180,7 +183,12 @@ fun LevelDetailScreen(
                         .testTag("unit_card_${unit.id}"),
                     onClick = {
                         if (unit.category == UnitCategory.KANJI) {
-                            onNavigate(StudyRoute.KanjiStudio())
+                            onNavigate(
+                                StudyRoute.KanjiStudio(
+                                    level = level,
+                                    unitNumber = unit.unitNumber
+                                )
+                            )
                         } else {
                             onNavigate(StudyRoute.UnitStudy(level, unit.category, unit.unitNumber))
                         }

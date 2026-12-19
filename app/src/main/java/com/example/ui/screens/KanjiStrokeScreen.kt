@@ -62,6 +62,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.JlptLevel
 import com.example.data.KanjiData
 import com.example.data.KanjiStroke
 import com.example.data.MinnaVolume
@@ -92,6 +93,8 @@ import kotlin.math.sqrt
 @Composable
 fun KanjiStrokeScreen(
     initialKanjiId: String?,
+    level: JlptLevel? = null,
+    unitNumber: Int? = null,
     progress: ProgressSnapshot,
     onBack: () -> Unit,
     onToggleMemorized: (String) -> Unit,
@@ -99,13 +102,43 @@ fun KanjiStrokeScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    var volumeFilter by remember { mutableStateOf<MinnaVolume?>(null) }
-    val allKanji = KanjiData.kanjiList
-    val filteredKanji = remember(volumeFilter) {
-        if (volumeFilter == null) allKanji else allKanji.filter { it.minnaVolume == volumeFilter }
+    val isUnitScoped = level != null && unitNumber != null
+    var volumeFilter by remember(level, unitNumber) { mutableStateOf<MinnaVolume?>(null) }
+    val allKanji = remember(level, unitNumber) {
+        if (isUnitScoped) KanjiData.kanjiFor(level, unitNumber) else KanjiData.kanjiList
+    }
+    val filteredKanji = remember(allKanji, volumeFilter, isUnitScoped) {
+        if (isUnitScoped || volumeFilter == null) allKanji else allKanji.filter { it.minnaVolume == volumeFilter }
     }
 
-    var selectedKanji by remember {
+    if (allKanji.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CreamIvory)
+        ) {
+            SubScreenTopBar(
+                title = "Animasi Coretan Kanji",
+                subtitle = "Belum ada kanji unik untuk unit ini",
+                onBack = onBack
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Belum ada kanji unik untuk unit ini.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BodyCharcoal
+                )
+            }
+        }
+        return
+    }
+
+    var selectedKanji by remember(level, unitNumber, initialKanjiId) {
         mutableStateOf(allKanji.firstOrNull { it.id == initialKanjiId } ?: allKanji.first())
     }
     var isQuizMode by remember { mutableStateOf(false) }
@@ -170,8 +203,12 @@ fun KanjiStrokeScreen(
             .background(CreamIvory)
     ) {
         SubScreenTopBar(
-            title = "Animasi Coretan Kanji",
-            subtitle = "50 kanji Minna no Nihongo I & II · Urutan baku",
+            title = if (isUnitScoped) "Kanji ${level.code} · Unit $unitNumber" else "Animasi Coretan Kanji",
+            subtitle = if (isUnitScoped) {
+                "${allKanji.size} kanji unik khusus unit ini · Urutan baku"
+            } else {
+                "68 kanji unik · Minna I & II + N3–N1"
+            },
             onBack = onBack,
             trailing = {
                 IconButton(onClick = { onToggleMemorized(selectedKanji.id) }) {
@@ -190,43 +227,45 @@ fun KanjiStrokeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 28.dp)
         ) {
-            // Minna no Nihongo Volume Filter Chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val options = listOf(
-                    null to "Semua (${allKanji.size})",
-                    MinnaVolume.MINNA_1 to "Minna I (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_1 }})",
-                    MinnaVolume.MINNA_2 to "Minna II (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_2 }})"
-                )
-                options.forEach { (vol, label) ->
-                    val active = volumeFilter == vol
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(CircleShape)
-                            .background(if (active) InkBlack else CreamSurface)
-                            .border(BorderStroke(1.dp, if (active) InkBlack else HairlineWarm), CircleShape)
-                            .clickable {
-                                volumeFilter = vol
-                                val firstMatch = if (vol == null) allKanji.first()
-                                else allKanji.first { it.minnaVolume == vol }
-                                if (selectedKanji.minnaVolume != vol && vol != null) {
-                                    selectedKanji = firstMatch
+            // Minna no Nihongo Volume Filter Chips (only in global studio mode)
+            if (!isUnitScoped) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val options = listOf(
+                        null to "Semua (${allKanji.size})",
+                        MinnaVolume.MINNA_1 to "Minna I (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_1 }})",
+                        MinnaVolume.MINNA_2 to "Minna II (${allKanji.count { it.minnaVolume == MinnaVolume.MINNA_2 }})"
+                    )
+                    options.forEach { (vol, label) ->
+                        val active = volumeFilter == vol
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(CircleShape)
+                                .background(if (active) InkBlack else CreamSurface)
+                                .border(BorderStroke(1.dp, if (active) InkBlack else HairlineWarm), CircleShape)
+                                .clickable {
+                                    volumeFilter = vol
+                                    val firstMatch = if (vol == null) allKanji.first()
+                                    else allKanji.first { it.minnaVolume == vol }
+                                    if (selectedKanji.minnaVolume != vol && vol != null) {
+                                        selectedKanji = firstMatch
+                                    }
                                 }
-                            }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (active) CreamSurface else InkBlack,
-                            maxLines = 1
-                        )
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = if (active) CreamSurface else InkBlack,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

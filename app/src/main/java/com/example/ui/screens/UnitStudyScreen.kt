@@ -50,6 +50,7 @@ import com.example.data.UnitCategory
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.PillTag
 import com.example.ui.components.PrimaryPillButton
+import com.example.ui.components.SecondaryOutlinePillButton
 import com.example.ui.components.SubScreenTopBar
 import com.example.ui.theme.BodyCharcoal
 import com.example.ui.theme.CreamIvory
@@ -71,6 +72,9 @@ fun UnitStudyScreen(
     progress: ProgressSnapshot,
     onBack: () -> Unit,
     onOpenFlashcards: () -> Unit,
+    onOpenQuiz: () -> Unit = {},
+    onOpenMatch: () -> Unit = {},
+    onOpenScramble: () -> Unit = {},
     onToggleMemorized: (String) -> Unit,
     onSpeak: (String) -> Unit
 ) {
@@ -78,14 +82,10 @@ fun UnitStudyScreen(
 
     var showFurigana by remember { mutableStateOf(true) }
     val vocabItems = remember(level, unitNumber) {
-        val exact = CurriculumData.vocabFor(level, unitNumber)
-        if (exact.isNotEmpty()) exact else CurriculumData.vocabFor(level, 1)
+        CurriculumData.vocabFor(level, unitNumber)
     }
     val grammarItems = remember(level, unitNumber) {
-        val exact = CurriculumData.grammarFor(level, unitNumber)
-        if (exact.isNotEmpty()) exact else CurriculumData.allGrammar.filter { it.level == level }.ifEmpty {
-            CurriculumData.allGrammar.take(5)
-        }
+        CurriculumData.grammarFor(level, unitNumber)
     }
 
     Column(
@@ -141,13 +141,44 @@ fun UnitStudyScreen(
         ) {
             if (category == UnitCategory.VOCAB) {
                 item {
-                    PrimaryPillButton(
-                        text = "Latihan Flashcard Unit Ini (${vocabItems.size} kartu)",
-                        onClick = onOpenFlashcards,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("unit_open_flashcards")
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryPillButton(
+                            text = "Latihan Flashcard Unit $unitNumber (${vocabItems.size} kartu)",
+                            onClick = onOpenFlashcards,
+                            enabled = vocabItems.isNotEmpty(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("unit_open_flashcards")
+                        )
+                        if (vocabItems.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SecondaryOutlinePillButton(
+                                    text = "Kuis Unit $unitNumber",
+                                    onClick = onOpenQuiz,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("unit_open_quiz")
+                                )
+                                SecondaryOutlinePillButton(
+                                    text = "Cocokkan",
+                                    onClick = onOpenMatch,
+                                    modifier = Modifier
+                                        .weight(0.85f)
+                                        .testTag("unit_open_match")
+                                )
+                                SecondaryOutlinePillButton(
+                                    text = "Susun",
+                                    onClick = onOpenScramble,
+                                    modifier = Modifier
+                                        .weight(0.75f)
+                                        .testTag("unit_open_scramble")
+                                )
+                            }
+                        }
+                    }
                 }
 
                 items(vocabItems, key = { it.id }) { item ->

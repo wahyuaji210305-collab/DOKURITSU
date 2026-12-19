@@ -245,7 +245,7 @@ fun HomeScreen(
                 ) {
                     QuickFeatureTile(
                         title = "Coretan Kanji",
-                        subtitle = "50 kanji Minna I & II",
+                        subtitle = "68 kanji · Minna I & II + N3–N1",
                         icon = Icons.Filled.Brush,
                         modifier = Modifier
                             .weight(1f)

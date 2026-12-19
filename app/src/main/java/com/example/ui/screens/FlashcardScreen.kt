@@ -75,11 +75,38 @@ fun FlashcardScreen(
     BackHandler(onBack = onBack)
 
     val deck = remember(level, unitNumber) {
-        CurriculumData.vocabFor(level, unitNumber).ifEmpty { CurriculumData.vocabFor(level, 1) }
-            .ifEmpty { CurriculumData.n5Vocab }
+        CurriculumData.vocabFor(level, unitNumber)
     }
-    var index by remember { mutableIntStateOf(0) }
-    var isFlipped by remember { mutableStateOf(false) }
+    var index by remember(level, unitNumber) { mutableIntStateOf(0) }
+    var isFlipped by remember(level, unitNumber) { mutableStateOf(false) }
+
+    if (deck.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CreamIvory)
+        ) {
+            SubScreenTopBar(
+                title = "Flashcard ${level.code} · Unit $unitNumber",
+                subtitle = "Belum ada kartu untuk unit ini",
+                onBack = onBack
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Belum ada kartu kosakata unik untuk ${level.code} Unit $unitNumber.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BodyCharcoal,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        return
+    }
 
     val card = deck[index.coerceIn(deck.indices)]
     val isMemorized = card.id in progress.memorizedIds
